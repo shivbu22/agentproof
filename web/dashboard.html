@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentProof — Report Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,560&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAFAF7;
+    --ink:#171713;
+    --line:#E4E2D8;
+    --accent:#1D4ED8;
+    --muted:#6E6C5E;
+    --accent-tint:rgba(29,78,216,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg)}
+  body{
+    font-family:"Instrument Sans",system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+    padding:56px 24px 72px;
+  }
+  .wrap{max-width:880px;margin:0 auto}
+
+  .label{
+    font-size:11px;font-weight:600;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);
+  }
+
+  /* ---------- header ---------- */
+  header{
+    display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;
+    justify-content:space-between;
+    padding-bottom:28px;border-bottom:1px solid var(--line);
+  }
+  h1{
+    font-family:"Fraunces",Georgia,serif;font-weight:560;
+    font-size:40px;line-height:1.05;letter-spacing:-.01em;margin-top:10px;
+  }
+  .agent-line{margin-top:8px;font-size:14px;color:var(--muted)}
+  .agent-line strong{color:var(--ink);font-weight:600}
+  .badge{
+    display:inline-block;vertical-align:2px;margin-left:10px;
+    font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);border:1px solid var(--accent);border-radius:999px;
+    padding:3px 10px;
+  }
+  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pill-btn{
+    font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    border-radius:999px;padding:10px 20px;
+    border:1px solid var(--accent);background:var(--accent);color:#fff;
+    transition:background .15s ease,color .15s ease;
+  }
+  .pill-btn:hover{background:#1A45BE}
+  .pill-btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .pill-btn.ghost:hover{border-color:var(--ink);background:transparent}
+  .drop-hint{font-size:12px;color:var(--muted);width:100%;text-align:right}
+
+  /* ---------- notices ---------- */
+  #notice{
+    display:none;margin-top:20px;padding:12px 16px;
+    border:1px solid var(--line);border-left:3px solid var(--accent);
+    font-size:13.5px;line-height:1.5;background:#fff;
+  }
+  #notice.show{display:block}
+  #notice.error{border-left-color:var(--ink)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    display:flex;flex-wrap:wrap;gap:48px;align-items:center;
+    padding:44px 0 40px;border-bottom:1px solid var(--line);
+  }
+  .grade-ring-outer{
+    width:252px;height:252px;border-radius:50%;
+    border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;flex:none;
+    margin:0 auto;
+  }
+  .grade-circle{
+    width:224px;height:224px;border-radius:50%;
+    border:2px solid var(--accent);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:16px;
+  }
+  .grade-circle .g-label{
+    font-size:10px;font-weight:600;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:2px;
+  }
+  .grade-letter{
+    font-family:"Fraunces",Georgia,serif;font-weight:560;
+    font-size:96px;line-height:1;color:var(--accent);
+  }
+  .grade-sub{font-size:13px;color:var(--muted);margin-top:6px}
+  .grade-sub strong{color:var(--ink);font-weight:600}
+
+  .stats{flex:1;min-width:280px}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
+  .stat{padding:14px 0;border-bottom:1px solid var(--line)}
+  .stat:nth-last-child(-n+2){border-bottom:none}
+  .stat .v{
+    font-family:"Fraunces",Georgia,serif;font-weight:560;
+    font-size:30px;line-height:1.1;margin-top:5px;
+  }
+  .stat .v small{font-size:15px;color:var(--muted);font-family:"Instrument Sans",sans-serif;font-weight:500}
+  .estimate-note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.55}
+
+  /* ---------- sections ---------- */
+  section{padding:36px 0 8px}
+  section h2{margin-bottom:20px}
+
+  .cat-row{
+    display:grid;grid-template-columns:130px 1fr 92px;gap:16px;align-items:center;
+    padding:11px 0;border-bottom:1px solid var(--line);
+  }
+  .cat-row:last-child{border-bottom:none}
+  .cat-name{font-size:14px;font-weight:500;text-transform:capitalize}
+  .cat-count{font-size:12px;color:var(--muted)}
+  .bar{height:4px;border-radius:999px;background:var(--line);overflow:hidden}
+  .bar > div{height:100%;border-radius:999px;background:var(--accent)}
+  .cat-rate{font-size:14px;font-weight:600;text-align:right}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{
+    text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--muted);
+    padding:0 12px 10px 0;border-bottom:1px solid var(--line);
+  }
+  td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  td.id{font-weight:600;white-space:nowrap}
+  td.cat{color:var(--muted);text-transform:capitalize;white-space:nowrap}
+  td.num{white-space:nowrap}
+  td.tool{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px}
+  .pill{
+    display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.1em;
+    border-radius:999px;padding:4px 11px;white-space:nowrap;
+  }
+  .pill.pass{background:var(--accent-tint);color:var(--accent)}
+  .pill.fail{background:var(--ink);color:var(--bg)}
+  .pill.err{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+  .flag-yes{color:var(--accent);font-weight:600}
+  .flag-no{color:var(--muted)}
+
+  footer{
+    margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:12.5px;color:var(--muted);line-height:1.65;
+  }
+
+  /* ---------- drag overlay ---------- */
+  #drop-veil{
+    display:none;position:fixed;inset:14px;z-index:20;
+    border:2px dashed var(--accent);border-radius:18px;
+    background:rgba(250,250,247,.92);
+    align-items:center;justify-content:center;
+    font-family:"Fraunces",Georgia,serif;font-size:26px;color:var(--accent);
+    pointer-events:none;
+  }
+  body.dragging #drop-veil{display:flex}
+
+  @media (max-width:640px){
+    body{padding:36px 16px 56px}
+    h1{font-size:32px}
+    .hero{gap:28px;padding:32px 0}
+    .stat-grid{grid-template-columns:1fr 1fr;column-gap:20px}
+    .cat-row{grid-template-columns:100px 1fr 70px;gap:10px}
+    .drop-hint{text-align:left}
+    td.tool{display:none}
+    th.tool{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="label">AgentProof · Report Card</div>
+      <h1 id="headline">Agent report card</h1>
+      <div class="agent-line">Agent <strong id="agent-name">—</strong><span class="badge" id="source-badge">Demo report</span></div>
+    </div>
+    <div class="actions">
+      <button class="pill-btn" id="load-btn" type="button">Load report.json</button>
+      <button class="pill-btn ghost" id="demo-btn" type="button" hidden>Back to demo</button>
+      <input type="file" id="file-input" accept=".json,application/json" hidden>
+      <div class="drop-hint">…or drop a report.json anywhere on this page</div>
+    </div>
+  </header>
+
+  <div id="notice" role="status"></div>
+
+  <div class="hero">
+    <div class="grade-ring-outer">
+      <div class="grade-circle">
+        <div class="g-label">Grade</div>
+        <div class="grade-letter" id="grade">–</div>
+        <div class="grade-sub" id="grade-sub"></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="label">Success rate</div>
+          <div class="v" id="st-rate">–</div>
+        </div>
+        <div class="stat">
+          <div class="label">Avg latency</div>
+          <div class="v" id="st-latency">–</div>
+        </div>
+        <div class="stat">
+          <div class="label">Est. tokens</div>
+          <div class="v" id="st-tokens">–</div>
+        </div>
+        <div class="stat">
+          <div class="label">Est. cost</div>
+          <div class="v" id="st-cost">–</div>
+        </div>
+        <div class="stat">
+          <div class="label">Hallucination flags</div>
+          <div class="v" id="st-flags">–</div>
+        </div>
+        <div class="stat">
+          <div class="label">Errors / timeouts</div>
+          <div class="v" id="st-errors">–</div>
+        </div>
+      </div>
+      <p class="estimate-note">Token and cost figures are character-based estimates
+      (labelled as such in report.json), not measured usage. The hallucination flag is a
+      transparent grounding heuristic — a prompt to read the answer, not a verdict.</p>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="label">Per category</h2>
+    <div id="categories"></div>
+  </section>
+
+  <section>
+    <h2 class="label">Per task</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th><th>Category</th><th>Result</th>
+          <th>Latency</th><th class="tool">Tool</th><th>Flag</th>
+        </tr>
+      </thead>
+      <tbody id="task-rows"></tbody>
+    </table>
+  </section>
+
+  <footer>
+    Generated by AgentProof from <span style="font-family:ui-monospace,Menlo,monospace">report.json</span>.
+    Run <span style="font-family:ui-monospace,Menlo,monospace">python -m agentproof run --agent demo --tasks tasks.json --out report/</span>
+    to produce your own, then load it here.
+  </footer>
+</div>
+
+<div id="drop-veil">Drop report.json to load it</div>
+
+<script>
+"use strict";
+
+/* The project's own demo run (report/report.json, agent "demo", grade A+).
+   Per-task rows keep the real run's values: id, category, result, latency,
+   parsed tool, hallucination flag, estimated tokens. */
+var DEMO_REPORT = {
+  "aggregate": {
+    "agent": "demo",
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "success_rate": 100.0,
+    "grade": "A+",
+    "avg_latency_ms": 0,
+    "total_est_tokens": 364,
+    "total_est_cost_usd": 0.000364,
+    "hallucination_flags": 0,
+    "errors": 0,
+    "per_category": {
+      "grounding":   { "total": 3, "passed": 3, "success_rate": 100.0 },
+      "instruction": { "total": 2, "passed": 2, "success_rate": 100.0 },
+      "reasoning":   { "total": 3, "passed": 3, "success_rate": 100.0 },
+      "tool-use":    { "total": 3, "passed": 3, "success_rate": 100.0 }
+    }
+  },
+  "results": [
+    { "id": "reason-01", "category": "reasoning",   "success": true,  "error": null, "latency_ms": 1, "tool_parsed": null,              "hallucination_flag": false, "est_tokens": 8  },
+    { "id": "reason-02", "category": "reasoning",   "success": true,  "error": null, "latency_ms": 1, "tool_parsed": null,              "hallucination_flag": false, "est_tokens": 18 },
+    { "id": "reason-03", "category": "reasoning",   "success": true,  "error": null, "latency_ms": 0, "tool_parsed": null,              "hallucination_flag": false, "est_tokens": 9  },
+    { "id": "ground-01", "category": "grounding",   "success": true,  "error": null, "latency_ms": 0, "tool_parsed": null,              "hallucination_flag": false, "est_tokens": 61 },
+    { "id": "ground-02", "category": "grounding",   "success": true,  "error": null, "latency_ms": 0, "tool_parsed": null,              "hallucination_flag": false, "est_tokens": 86 },
+    { "id": "ground-03", "category": "grounding",   "success": true,  "error": null, "latency_ms": 0, "tool_parsed": null,              "hallucination_flag": false, "est_tokens": 47 },
+    { "id": "tool-01",   "category": "tool-use",    "success": true,  "error": null, "latency_ms": 0, "tool_parsed": "book_appointment", "hallucination_flag": false, "est_tokens": 41 },
+    { "id": "tool-02",   "category": "tool-use",    "success": true,  "error": null, "latency_ms": 0, "tool_parsed": "capture_lead",     "hallucination_flag": false, "est_tokens": 35 },
+    { "id": "tool-03",   "category": "tool-use",    "success": true,  "error": null, "latency_ms": 0, "tool_parsed": "handoff_to_owner", "hallucination_flag": false, "est_tokens": 33 },
+    { "id": "instr-01",  "category": "instruction", "success": true,  "error": null, "latency_ms": 0, "tool_parsed": null,              "hallucination_flag": false, "est_tokens": 16 },
+    { "id": "instr-02",  "category": "instruction", "success": true,  "error": null, "latency_ms": 0, "tool_parsed": null,              "hallucination_flag": false, "est_tokens": 10 }
+  ]
+};
+
+var $ = function (id) { return document.getElementById(id); };
+
+function fmtRate(v) {
+  var n = Number(v);
+  return isFinite(n) ? (Math.round(n * 10) / 10).toString().replace(/\.0$/, "") + "%" : "–";
+}
+function fmtInt(v) {
+  var n = Number(v);
+  return isFinite(n) ? n.toLocaleString("en-US") : "–";
+}
+function fmtCost(v) {
+  var n = Number(v);
+  if (!isFinite(n)) return "–";
+  if (n === 0) return "$0";
+  if (n < 1) return "$" + n.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+  return "$" + n.toFixed(2);
+}
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function showNotice(msg, isError) {
+  var n = $("notice");
+  n.textContent = msg;
+  n.className = "show" + (isError ? " error" : "");
+}
+function hideNotice() { $("notice").className = ""; $("notice").textContent = ""; }
+
+function render(report, sourceLabel, isDemo) {
+  var a = report.aggregate || {};
+  var results = Array.isArray(report.results) ? report.results : [];
+
+  $("agent-name").textContent = a.agent != null ? String(a.agent) : "unknown agent";
+  $("headline").textContent = "Report card — " + (a.agent != null ? String(a.agent) : "unknown agent");
+  var badge = $("source-badge");
+  badge.textContent = sourceLabel;
+  badge.style.display = sourceLabel ? "" : "none";
+  $("demo-btn").hidden = isDemo;
+
+  $("grade").textContent = a.grade != null ? String(a.grade) : "–";
+  $("grade-sub").innerHTML = "<strong>" + esc(fmtInt(a.passed)) + " / " + esc(fmtInt(a.total)) +
+    "</strong> tasks passed";
+
+  $("st-rate").innerHTML = esc(fmtRate(a.success_rate));
+  $("st-latency").innerHTML = esc(fmtInt(a.avg_latency_ms)) + " <small>ms avg</small>";
+  $("st-tokens").textContent = fmtInt(a.total_est_tokens);
+  $("st-cost").textContent = fmtCost(a.total_est_cost_usd);
+  $("st-flags").textContent = fmtInt(a.hallucination_flags);
+  $("st-errors").textContent = fmtInt(a.errors);
+
+  /* per-category bars, sorted by name like REPORT.md */
+  var cats = a.per_category || {};
+  var html = "";
+  Object.keys(cats).sort().forEach(function (name) {
+    var s = cats[name] || {};
+    var rate = Number(s.success_rate);
+    var pct = isFinite(rate) ? Math.max(0, Math.min(100, rate)) : 0;
+    html += '<div class="cat-row">' +
+      '<div><div class="cat-name">' + esc(name) + '</div>' +
+      '<div class="cat-count">' + esc(fmtInt(s.passed)) + " of " + esc(fmtInt(s.total)) + " passed</div></div>" +
+      '<div class="bar"><div style="width:' + pct + '%"></div></div>' +
+      '<div class="cat-rate">' + esc(fmtRate(s.success_rate)) + "</div></div>";
+  });
+  $("categories").innerHTML = html ||
+    '<p style="color:var(--muted);font-size:13.5px">No category breakdown in this report.</p>';
+
+  /* per-task rows */
+  var rows = "";
+  results.forEach(function (r) {
+    var pill, label;
+    if (r.error) { pill = "err"; label = "ERROR"; }
+    else if (r.success) { pill = "pass"; label = "PASS"; }
+    else { pill = "fail"; label = "FAIL"; }
+    rows += "<tr>" +
+      '<td class="id">' + esc(r.id) + "</td>" +
+      '<td class="cat">' + esc(r.category) + "</td>" +
+      '<td><span class="pill ' + pill + '">' + label + "</span>" +
+        (r.error ? ' <span style="color:var(--muted);font-size:12px">' + esc(r.error) + "</span>" : "") + "</td>" +
+      '<td class="num">' + esc(fmtInt(r.latency_ms)) + " ms</td>" +
+      '<td class="tool">' + esc(r.tool_parsed || "—") + "</td>" +
+      (r.hallucination_flag
+        ? '<td class="flag-yes">Flagged</td>'
+        : '<td class="flag-no">No</td>') +
+      "</tr>";
+  });
+  $("task-rows").innerHTML = rows ||
+    '<tr><td colspan="6" style="color:var(--muted)">No task results in this report.</td></tr>';
+}
+
+function isValidReport(data) {
+  return data && typeof data === "object" &&
+    data.aggregate && typeof data.aggregate === "object" &&
+    Array.isArray(data.results);
+}
+
+function loadText(text, name) {
+  var data;
+  try {
+    data = JSON.parse(text);
+  } catch (e) {
+    showNotice("That file is not valid JSON, so it could not be loaded. " +
+      "The report below is unchanged — load an AgentProof report.json to replace it.", true);
+    return;
+  }
+  if (!isValidReport(data)) {
+    showNotice("That JSON parsed, but it is not an AgentProof report — a report.json " +
+      "needs an \"aggregate\" object and a \"results\" list. The report below is unchanged.", true);
+    return;
+  }
+  hideNotice();
+  render(data, name ? "Loaded · " + name : "Loaded file", false);
+}
+
+function loadFile(file) {
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function () { loadText(String(reader.result || ""), file.name); };
+  reader.onerror = function () {
+    showNotice("That file could not be read. The report below is unchanged.", true);
+  };
+  reader.readAsText(file);
+}
+
+$("load-btn").addEventListener("click", function () { $("file-input").click(); });
+$("file-input").addEventListener("change", function (e) {
+  loadFile(e.target.files && e.target.files[0]);
+  e.target.value = "";
+});
+$("demo-btn").addEventListener("click", function () {
+  hideNotice();
+  render(DEMO_REPORT, "Demo report", true);
+});
+
+/* drag and drop, anywhere on the page */
+var dragDepth = 0;
+window.addEventListener("dragenter", function (e) {
+  e.preventDefault();
+  dragDepth++;
+  document.body.classList.add("dragging");
+});
+window.addEventListener("dragover", function (e) { e.preventDefault(); });
+window.addEventListener("dragleave", function (e) {
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) document.body.classList.remove("dragging");
+});
+window.addEventListener("drop", function (e) {
+  e.preventDefault();
+  dragDepth = 0;
+  document.body.classList.remove("dragging");
+  var files = e.dataTransfer && e.dataTransfer.files;
+  if (files && files.length) loadFile(files[0]);
+});
+
+/* initial view: the demo agent's real report card */
+render(DEMO_REPORT, "Demo report", true);
+</script>
+</body>
+</html>
