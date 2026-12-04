@@ -18,11 +18,12 @@
     --sheet:#fdfbf3;
     --ink:#1f3a5f;
     --ink-deep:#16294a;
-    --ink-soft:#5a6d88;
-    --rule:#c3cede;
-    --rule-soft:#dde3ec;
-    --red:#b03527;
-    --red-soft:rgba(176,53,39,.55);
+    --ink-soft:#45597a; /* darkened in polish: ~6.4:1 on the sheet for 11px labels */
+    --rule:#aebdd2;
+    --rule-soft:#ccd6e4;
+    --red:#a02c20; /* darkened slightly: ~6.3:1 on the sheet */
+    --red-soft:rgba(160,44,32,.55);
+    --line:28px; /* the sheet's ruling unit — rows and blocks sit on it */
     --serif:Georgia,"Iowan Old Style","Times New Roman",Times,serif;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
   }
@@ -41,10 +42,14 @@
   /* ---------- the sheet ---------- */
   .sheet{
     max-width:880px;margin:0 auto;
-    background:var(--sheet);
+    /* the sheet carries its own ruling, on the same 28px unit as the desk
+       paper behind it, so marks and ledger rows can sit on the lines */
+    background:
+      repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(31,58,95,.07) 27px, rgba(31,58,95,.07) 28px),
+      var(--sheet);
     border:1px solid var(--ink);
     box-shadow:6px 6px 0 rgba(31,58,95,.14);
-    padding:44px 52px 40px 76px;
+    padding:42px 52px 42px 76px;
     position:relative;
   }
   /* notebook margin: double red rule down the left */
@@ -102,6 +107,11 @@
   }
   .ink-btn:hover{background:var(--ink-deep)}
   .ink-btn:active{transform:scale(.97)}
+  /* the examiner's red pencil ring: unmistakable keyboard focus, on-palette */
+  .ink-btn:focus-visible{
+    outline:2px dashed var(--red);outline-offset:3px;
+  }
+  .ink-btn:focus:not(:focus-visible){outline:none}
   .ink-btn.ghost{background:transparent;color:var(--ink)}
   .ink-btn.ghost:hover{border-color:var(--ink-deep);color:var(--ink-deep);background:transparent}
   .drop-hint{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft)}
@@ -111,30 +121,47 @@
     display:none;margin-top:20px;padding:10px 14px;
     border-left:3px solid var(--red);
     font-family:var(--mono);font-size:13px;line-height:1.55;color:var(--ink-deep);
-    background:rgba(176,53,39,.05);
+    background:rgba(160,44,32,.05);
+    transform:rotate(-.4deg); /* a note jotted by hand, not a banner */
   }
   #notice.show{display:block}
-  #notice::before{content:"Margin note — ";font-weight:700;color:var(--red)}
+  #notice::before{
+    content:"Margin note — ";font-weight:700;color:var(--red);
+    text-decoration:underline wavy rgba(160,44,32,.6) 1px;text-underline-offset:3px;
+  }
+  /* examiner-voice empty states, ruled like the rest of the sheet */
+  .empty-note{
+    font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);
+    padding:13px 0 15px;border-bottom:1px solid var(--rule-soft);line-height:1.6;
+  }
+  .empty-note::before{content:"Not entered — ";color:var(--red);font-weight:700}
 
   /* ---------- verdict block: figures + the stamp ---------- */
   .verdict{
-    display:flex;flex-wrap:wrap;gap:40px;align-items:center;
-    padding:36px 0 30px;border-bottom:1px solid var(--rule);
+    display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;
+    padding:34px 0 28px;border-bottom:1px solid var(--rule);
   }
-  .stamp-zone{flex:none;margin:0 auto;text-align:center}
+  .stamp-zone{flex:none;margin:2px auto 0;text-align:center}
   .stamp{
-    width:218px;height:218px;border-radius:50%;
+    width:218px;height:218px;
+    /* not a perfect circle: a hand stamp is a breath off-round */
+    border-radius:49% 51% 52% 48% / 51% 49% 48% 52%;
     border:3px solid var(--red);
     outline:1.5px solid var(--red);outline-offset:5px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     color:var(--red);text-align:center;padding:18px;
     transform:rotate(-8deg);
     opacity:.92;
+    /* rough ink edges: SVG turbulence displacement (defs at end of body) */
+    filter:url(#ink-rough);
+    text-shadow:0 0 .7px rgba(160,44,32,.65); /* ink pooling on the fibres */
   }
-  .stamp.landed{animation:stamp-in .38s cubic-bezier(.2,1.6,.4,1) both}
+  /* lands AFTER the headline has inked in (3 words x 90ms + stroke time) */
+  .stamp.landed{animation:stamp-in .42s cubic-bezier(.2,1.4,.4,1) .55s both}
   @keyframes stamp-in{
     0%{opacity:0;transform:rotate(-16deg) scale(1.7)}
-    60%{opacity:1}
+    55%{opacity:1;transform:rotate(-8deg) scale(.985)} /* the hit */
+    78%{transform:rotate(-8deg) scale(1.012)}          /* the settle */
     100%{opacity:.92;transform:rotate(-8deg) scale(1)}
   }
   .stamp .s-top,.stamp .s-bot{
@@ -151,13 +178,18 @@
 
   .stats{flex:1;min-width:280px}
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
-  .stat{padding:11px 0;border-bottom:1px solid var(--rule-soft)}
+  /* each figure occupies exactly two ruled lines (56px) — no drift */
+  .stat{padding:9px 0 7px;min-height:56px;border-bottom:1px solid var(--rule-soft)}
   .stat:nth-last-child(-n+2){border-bottom:none}
   .stat .v{
     font-family:var(--mono);font-weight:700;
-    font-size:25px;line-height:1.15;margin-top:4px;color:var(--ink-deep);
+    font-size:23px;line-height:1.2;margin-top:3px;color:var(--ink-deep);
+    display:flex;align-items:baseline;gap:7px;white-space:nowrap;
   }
-  .stat .v small{font-size:13px;color:var(--ink-soft);font-weight:400}
+  .stat .v small{font-size:12.5px;color:var(--ink-soft);font-weight:400}
+  /* hierarchy: the success rate is the headline figure, the rest are entries */
+  .stat.lead{grid-column:1 / -1;min-height:70px}
+  .stat.lead .v{font-size:38px;line-height:1.1}
   .estimate-note{
     font-size:13px;font-style:italic;color:var(--ink-soft);
     margin-top:14px;line-height:1.55;
@@ -165,26 +197,39 @@
   .estimate-note::before{content:"Examiner's note: ";font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 
   /* ---------- sections ---------- */
-  section{padding:32px 0 6px}
-  section h2{margin-bottom:16px;display:flex;align-items:baseline;gap:12px}
-  section h2 .no{font-family:var(--mono);color:var(--red);font-size:12px;letter-spacing:0}
+  section{padding:28px 0 6px}
+  /* a section heading rules its own line across the sheet, like a marksheet */
+  section h2{
+    margin-bottom:6px;display:flex;align-items:baseline;gap:12px;
+    font-size:12.5px;color:var(--ink-deep);
+    border-bottom:1px solid var(--rule);padding-bottom:9px;
+  }
+  section h2 .no{font-family:var(--mono);color:var(--red);font-size:14px;letter-spacing:0}
 
-  /* category marks: an ink stroke ruled to length, red tick at the end */
+  /* category marks: the ink stroke IS the ruled line of the row, drawn to
+     length along a graduated scale (quarter ticks, examiner's ruler) */
   .cat-row{
-    display:grid;grid-template-columns:150px 1fr 84px;gap:16px;align-items:center;
-    padding:10px 0;border-bottom:1px solid var(--rule-soft);
+    display:grid;grid-template-columns:150px 1fr 84px;gap:16px;align-items:end;
+    min-height:56px;padding:9px 0 12px;border-bottom:1px solid var(--rule-soft);
   }
   .cat-row:last-child{border-bottom:none}
-  .cat-name{font-size:15.5px;font-weight:700;text-transform:capitalize;color:var(--ink-deep)}
-  .cat-count{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:1px}
-  .bar{
-    height:3px;background:var(--rule-soft);position:relative;
+  .cat-name{font-size:16px;font-weight:700;text-transform:capitalize;color:var(--ink-deep);line-height:1.25}
+  .cat-count{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+  .bar{height:12px;position:relative;margin-bottom:4px}
+  /* the faint track the stroke is drawn along */
+  .bar::before{
+    content:"";position:absolute;left:0;right:0;top:2px;height:3px;background:var(--rule-soft);
   }
-  .bar > div{height:100%;background:var(--ink);position:relative}
+  /* graduation ticks at 0 / 25 / 50 / 75 / 100 beneath the scale */
+  .bar::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
+    background:repeating-linear-gradient(to right, var(--rule) 0, var(--rule) 1px, transparent 1px, transparent 25%);
+  }
+  .bar > div{position:absolute;left:0;top:2px;height:3px;background:var(--ink)}
   .bar > div::after{
     content:"";position:absolute;right:-1px;top:-4px;width:2.5px;height:11px;background:var(--red);
   }
-  .cat-rate{font-family:var(--mono);font-size:14.5px;font-weight:700;text-align:right;color:var(--ink-deep)}
+  .cat-rate{font-family:var(--mono);font-size:15px;font-weight:700;text-align:right;color:var(--ink-deep);padding-bottom:2px}
 
   /* per-task ledger */
   table{width:100%;border-collapse:collapse;font-size:13.5px}
@@ -194,7 +239,8 @@
     text-transform:uppercase;color:var(--ink-soft);
     padding:0 12px 9px 0;border-bottom:2px solid var(--ink);
   }
-  td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule-soft);vertical-align:middle}
+  /* ledger entries sit on the ruling: every row exactly 44px, rule = border */
+  td{height:44px;padding:0 12px 0 0;border-bottom:1px solid var(--rule-soft);vertical-align:middle}
   tr:last-child td{border-bottom:none}
   td.id{font-family:var(--mono);font-weight:700;font-size:12.5px;white-space:nowrap;color:var(--ink-deep)}
   td.cat{color:var(--ink-soft);text-transform:capitalize;white-space:nowrap;font-style:italic}
@@ -236,18 +282,52 @@
   }
   body.dragging #drop-veil{display:flex}
 
+  /* a folded sheet, not a shrunk one: blocks stack in marking order,
+     the scale moves under its subject, figures keep their ruled rows */
   @media (max-width:640px){
     body{padding:20px 10px 44px}
-    .sheet{padding:30px 20px 30px 34px}
-    .sheet::before{left:20px}
-    h1{font-size:31px}
-    .verdict{gap:26px;padding:28px 0 24px}
+    .sheet{padding:28px 18px 30px 32px}
+    .sheet::before{left:17px}
+    .board-line{flex-direction:column;gap:3px;letter-spacing:.1em}
+    h1{font-size:30px;line-height:1.12}
+    /* the dotted baseline follows the entry when it wraps to a second line */
+    .field .v{
+      min-width:0;
+      -webkit-box-decoration-break:clone;box-decoration-break:clone;
+    }
+    .badge{transform:rotate(-1.5deg) translateY(-1px)}
+    .actions{gap:10px}
+    .drop-hint{flex-basis:100%}
+    /* folded: stamp first, figures ruled beneath it — never side-squeezed */
+    .verdict{flex-direction:column;align-items:center;gap:22px;padding:26px 0 22px}
     .stamp{width:184px;height:184px}
     .stamp .grade-letter{font-size:72px}
-    .stat-grid{column-gap:20px}
-    .cat-row{grid-template-columns:104px 1fr 64px;gap:10px}
+    .stats{min-width:0;width:100%}
+    .stat-grid{column-gap:22px}
+    .stat .v{font-size:20px}
+    .stat.lead .v{font-size:32px}
+    /* subject + mark on the first ruled line, the scale ruled beneath */
+    .cat-row{
+      grid-template-columns:1fr auto;grid-template-areas:"name rate" "bar bar";
+      row-gap:7px;min-height:0;padding:11px 0 13px;align-items:baseline;
+    }
+    .cat-row > div:first-child{grid-area:name}
+    .bar{grid-area:bar}
+    .cat-rate{grid-area:rate}
+    table{font-size:12.5px}
+    td{padding-right:8px}
+    td.id{font-size:11.5px}
     td.tool{display:none}
     th.tool{display:none}
+  }
+
+  /* print is a paper medium: the whole script, inked, no hidden rows */
+  @media print{
+    .reveal,#task-rows tr{opacity:1 !important;transform:none !important}
+    .stamp{animation:none !important;opacity:.92}
+    h1 .w{opacity:1 !important;transform:none !important}
+    .actions{display:none}
+    body{padding:0;background:var(--sheet)}
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -300,7 +380,7 @@
     </div>
     <div class="stats">
       <div class="stat-grid">
-        <div class="stat">
+        <div class="stat lead">
           <div class="label">Success rate</div>
           <div class="v" id="st-rate">–</div>
         </div>
@@ -358,6 +438,17 @@
     </div>
   </footer>
 </div>
+
+<!-- rough-ink filter for the grade stamp: turbulence displaces the stamp's
+     edges by a couple of px, like rubber meeting paper. Visual only. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="ink-rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/>
+    </filter>
+  </defs>
+</svg>
 
 <div id="drop-veil">Drop report.json to load it</div>
 
@@ -451,9 +542,11 @@ function landStamp() {
 
 /* --- subordinate /scroll-reveal: blocks and ledger rows in marking order --- */
 var revealObserver = null;
+var revealFailsafe = null;
 function armReveals() {
+  var pending = ".reveal:not(.in), #task-rows tr:not(.in)";
   if (!("IntersectionObserver" in window)) {
-    document.querySelectorAll(".reveal, #task-rows tr").forEach(function (el) { el.classList.add("in"); });
+    document.querySelectorAll(pending).forEach(function (el) { el.classList.add("in"); });
     return;
   }
   if (revealObserver) revealObserver.disconnect();
@@ -467,6 +560,12 @@ function armReveals() {
     tr.style.transitionDelay = Math.min(i * 45, 400) + "ms";
     revealObserver.observe(tr);
   });
+  /* fail-safe: a report card must never sit blank — if the observer has not
+     fired (full-page capture, print, odd embed), ink everything in anyway */
+  if (revealFailsafe) clearTimeout(revealFailsafe);
+  revealFailsafe = setTimeout(function () {
+    document.querySelectorAll(pending).forEach(function (el) { el.classList.add("in"); });
+  }, 1400);
 }
 
 function render(report, sourceLabel, isDemo) {
@@ -505,7 +604,7 @@ function render(report, sourceLabel, isDemo) {
       '<div class="cat-rate">' + esc(fmtRate(s.success_rate)) + "</div></div>";
   });
   $("categories").innerHTML = html ||
-    '<p style="color:var(--ink-soft);font-size:13.5px">No category breakdown in this report.</p>';
+    '<p class="empty-note">this report carries no subject breakdown, so no marks are entered here.</p>';
 
   /* per-task ledger rows */
   var rows = "";
@@ -527,7 +626,7 @@ function render(report, sourceLabel, isDemo) {
       "</tr>";
   });
   $("task-rows").innerHTML = rows ||
-    '<tr><td colspan="6" style="color:var(--ink-soft)">No task results in this report.</td></tr>';
+    '<tr><td colspan="6" class="empty-note" style="border-bottom:none">no questions were put to this candidate.</td></tr>';
 
   revealHeadline();
   landStamp();
