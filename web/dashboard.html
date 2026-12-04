@@ -3,204 +3,300 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AgentProof — Report Card</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,560&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>AgentProof — Examiner's Report Card</title>
 <style>
+  /* ============================================================
+     AGENTPROOF — EXAMINER'S REPORT CARD
+     Identity: a marked exam script. Ruled paper, ink-blue hand,
+     one red grade stamp. Serif + mono only, system stacks, no CDN.
+     Primary A7 move: /headline-reveal (masthead inks in word by
+     word, the grade stamp lands alongside). Scroll-reveal is
+     subordinate: ledger rows settle in marking order.
+     ============================================================ */
   :root{
-    --bg:#FAFAF7;
-    --ink:#171713;
-    --line:#E4E2D8;
-    --accent:#1D4ED8;
-    --muted:#6E6C5E;
-    --accent-tint:rgba(29,78,216,.08);
+    --paper:#f3efe3;
+    --sheet:#fdfbf3;
+    --ink:#1f3a5f;
+    --ink-deep:#16294a;
+    --ink-soft:#5a6d88;
+    --rule:#c3cede;
+    --rule-soft:#dde3ec;
+    --red:#b03527;
+    --red-soft:rgba(176,53,39,.55);
+    --serif:Georgia,"Iowan Old Style","Times New Roman",Times,serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{background:var(--bg)}
+  html{background:var(--paper)}
   body{
-    font-family:"Instrument Sans",system-ui,sans-serif;
+    font-family:var(--serif);
     color:var(--ink);
-    background:var(--bg);
+    background:
+      repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(31,58,95,.055) 27px, rgba(31,58,95,.055) 28px),
+      var(--paper);
     -webkit-font-smoothing:antialiased;
-    padding:56px 24px 72px;
+    padding:40px 18px 64px;
   }
-  .wrap{max-width:880px;margin:0 auto}
 
+  /* ---------- the sheet ---------- */
+  .sheet{
+    max-width:880px;margin:0 auto;
+    background:var(--sheet);
+    border:1px solid var(--ink);
+    box-shadow:6px 6px 0 rgba(31,58,95,.14);
+    padding:44px 52px 40px 76px;
+    position:relative;
+  }
+  /* notebook margin: double red rule down the left */
+  .sheet::before{
+    content:"";position:absolute;top:0;bottom:0;left:52px;width:4px;
+    border-left:1px solid var(--red-soft);
+    border-right:1px solid var(--red-soft);
+  }
+
+  .mono{font-family:var(--mono)}
   .label{
-    font-size:11px;font-weight:600;letter-spacing:.16em;
-    text-transform:uppercase;color:var(--muted);
+    font-family:var(--mono);
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);
   }
 
-  /* ---------- header ---------- */
-  header{
-    display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;
-    justify-content:space-between;
-    padding-bottom:28px;border-bottom:1px solid var(--line);
+  /* ---------- masthead ---------- */
+  header{border-bottom:3px double var(--ink);padding-bottom:22px}
+  .board-line{
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-soft);
+    border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:20px;
   }
   h1{
-    font-family:"Fraunces",Georgia,serif;font-weight:560;
-    font-size:40px;line-height:1.05;letter-spacing:-.01em;margin-top:10px;
+    font-family:var(--serif);font-weight:700;
+    font-size:42px;line-height:1.08;letter-spacing:-.01em;color:var(--ink-deep);
   }
-  .agent-line{margin-top:8px;font-size:14px;color:var(--muted)}
-  .agent-line strong{color:var(--ink);font-weight:600}
-  .badge{
-    display:inline-block;vertical-align:2px;margin-left:10px;
-    font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--accent);border:1px solid var(--accent);border-radius:999px;
-    padding:3px 10px;
-  }
-  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .pill-btn{
-    font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
-    border-radius:999px;padding:10px 20px;
-    border:1px solid var(--accent);background:var(--accent);color:#fff;
-    transition:background .15s ease,color .15s ease;
-  }
-  .pill-btn:hover{background:#1A45BE}
-  .pill-btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-  .pill-btn.ghost:hover{border-color:var(--ink);background:transparent}
-  .drop-hint{font-size:12px;color:var(--muted);width:100%;text-align:right}
+  h1 .w{display:inline-block;opacity:0;transform:translateY(10px);animation:ink-in .45s ease-out forwards}
+  @keyframes ink-in{to{opacity:1;transform:none}}
 
-  /* ---------- notices ---------- */
+  /* exam-form fields: dotted baselines, filled in mono */
+  .form-fields{margin-top:18px;display:grid;gap:8px}
+  .field{
+    display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
+    font-size:15px;
+  }
+  .field .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  .field .v{
+    font-family:var(--mono);font-size:14.5px;color:var(--ink-deep);
+    border-bottom:1px dotted var(--ink-soft);padding:0 8px 1px;min-width:120px;
+  }
+  .badge{
+    display:inline-block;font-family:var(--mono);
+    font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--red);border:1.5px solid var(--red);border-radius:2px;
+    padding:2px 8px;transform:rotate(-1.5deg);
+  }
+  .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
+  .ink-btn{
+    font-family:var(--mono);font-size:13px;letter-spacing:.04em;cursor:pointer;
+    min-height:44px;padding:10px 20px;border-radius:2px;
+    border:1.5px solid var(--ink);background:var(--ink);color:var(--sheet);
+    transition:transform .12s ease, background .12s ease;
+  }
+  .ink-btn:hover{background:var(--ink-deep)}
+  .ink-btn:active{transform:scale(.97)}
+  .ink-btn.ghost{background:transparent;color:var(--ink)}
+  .ink-btn.ghost:hover{border-color:var(--ink-deep);color:var(--ink-deep);background:transparent}
+  .drop-hint{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft)}
+
+  /* ---------- notices: a margin note in red ---------- */
   #notice{
-    display:none;margin-top:20px;padding:12px 16px;
-    border:1px solid var(--line);border-left:3px solid var(--accent);
-    font-size:13.5px;line-height:1.5;background:#fff;
+    display:none;margin-top:20px;padding:10px 14px;
+    border-left:3px solid var(--red);
+    font-family:var(--mono);font-size:13px;line-height:1.55;color:var(--ink-deep);
+    background:rgba(176,53,39,.05);
   }
   #notice.show{display:block}
-  #notice.error{border-left-color:var(--ink)}
+  #notice::before{content:"Margin note — ";font-weight:700;color:var(--red)}
 
-  /* ---------- hero ---------- */
-  .hero{
-    display:flex;flex-wrap:wrap;gap:48px;align-items:center;
-    padding:44px 0 40px;border-bottom:1px solid var(--line);
+  /* ---------- verdict block: figures + the stamp ---------- */
+  .verdict{
+    display:flex;flex-wrap:wrap;gap:40px;align-items:center;
+    padding:36px 0 30px;border-bottom:1px solid var(--rule);
   }
-  .grade-ring-outer{
-    width:252px;height:252px;border-radius:50%;
-    border:1px solid var(--line);
-    display:flex;align-items:center;justify-content:center;flex:none;
-    margin:0 auto;
-  }
-  .grade-circle{
-    width:224px;height:224px;border-radius:50%;
-    border:2px solid var(--accent);
+  .stamp-zone{flex:none;margin:0 auto;text-align:center}
+  .stamp{
+    width:218px;height:218px;border-radius:50%;
+    border:3px solid var(--red);
+    outline:1.5px solid var(--red);outline-offset:5px;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;padding:16px;
+    color:var(--red);text-align:center;padding:18px;
+    transform:rotate(-8deg);
+    opacity:.92;
   }
-  .grade-circle .g-label{
-    font-size:10px;font-weight:600;letter-spacing:.22em;
-    text-transform:uppercase;color:var(--muted);margin-bottom:2px;
+  .stamp.landed{animation:stamp-in .38s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes stamp-in{
+    0%{opacity:0;transform:rotate(-16deg) scale(1.7)}
+    60%{opacity:1}
+    100%{opacity:.92;transform:rotate(-8deg) scale(1)}
   }
-  .grade-letter{
-    font-family:"Fraunces",Georgia,serif;font-weight:560;
-    font-size:96px;line-height:1;color:var(--accent);
+  .stamp .s-top,.stamp .s-bot{
+    font-family:var(--mono);font-size:9.5px;font-weight:700;
+    letter-spacing:.26em;text-transform:uppercase;
   }
-  .grade-sub{font-size:13px;color:var(--muted);margin-top:6px}
-  .grade-sub strong{color:var(--ink);font-weight:600}
+  .stamp .grade-letter{
+    font-family:var(--serif);font-weight:700;
+    font-size:88px;line-height:1.02;
+  }
+  .stamp .grade-sub{font-family:var(--mono);font-size:11.5px;margin-top:3px}
+  .stamp .grade-sub strong{font-weight:700}
+  .stamp-caption{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:16px}
 
   .stats{flex:1;min-width:280px}
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
-  .stat{padding:14px 0;border-bottom:1px solid var(--line)}
+  .stat{padding:11px 0;border-bottom:1px solid var(--rule-soft)}
   .stat:nth-last-child(-n+2){border-bottom:none}
   .stat .v{
-    font-family:"Fraunces",Georgia,serif;font-weight:560;
-    font-size:30px;line-height:1.1;margin-top:5px;
+    font-family:var(--mono);font-weight:700;
+    font-size:25px;line-height:1.15;margin-top:4px;color:var(--ink-deep);
   }
-  .stat .v small{font-size:15px;color:var(--muted);font-family:"Instrument Sans",sans-serif;font-weight:500}
-  .estimate-note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.55}
+  .stat .v small{font-size:13px;color:var(--ink-soft);font-weight:400}
+  .estimate-note{
+    font-size:13px;font-style:italic;color:var(--ink-soft);
+    margin-top:14px;line-height:1.55;
+  }
+  .estimate-note::before{content:"Examiner's note: ";font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 
   /* ---------- sections ---------- */
-  section{padding:36px 0 8px}
-  section h2{margin-bottom:20px}
+  section{padding:32px 0 6px}
+  section h2{margin-bottom:16px;display:flex;align-items:baseline;gap:12px}
+  section h2 .no{font-family:var(--mono);color:var(--red);font-size:12px;letter-spacing:0}
 
+  /* category marks: an ink stroke ruled to length, red tick at the end */
   .cat-row{
-    display:grid;grid-template-columns:130px 1fr 92px;gap:16px;align-items:center;
-    padding:11px 0;border-bottom:1px solid var(--line);
+    display:grid;grid-template-columns:150px 1fr 84px;gap:16px;align-items:center;
+    padding:10px 0;border-bottom:1px solid var(--rule-soft);
   }
   .cat-row:last-child{border-bottom:none}
-  .cat-name{font-size:14px;font-weight:500;text-transform:capitalize}
-  .cat-count{font-size:12px;color:var(--muted)}
-  .bar{height:4px;border-radius:999px;background:var(--line);overflow:hidden}
-  .bar > div{height:100%;border-radius:999px;background:var(--accent)}
-  .cat-rate{font-size:14px;font-weight:600;text-align:right}
+  .cat-name{font-size:15.5px;font-weight:700;text-transform:capitalize;color:var(--ink-deep)}
+  .cat-count{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:1px}
+  .bar{
+    height:3px;background:var(--rule-soft);position:relative;
+  }
+  .bar > div{height:100%;background:var(--ink);position:relative}
+  .bar > div::after{
+    content:"";position:absolute;right:-1px;top:-4px;width:2.5px;height:11px;background:var(--red);
+  }
+  .cat-rate{font-family:var(--mono);font-size:14.5px;font-weight:700;text-align:right;color:var(--ink-deep)}
 
+  /* per-task ledger */
   table{width:100%;border-collapse:collapse;font-size:13.5px}
   th{
-    text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.13em;
-    text-transform:uppercase;color:var(--muted);
-    padding:0 12px 10px 0;border-bottom:1px solid var(--line);
+    text-align:left;font-family:var(--mono);
+    font-size:10.5px;font-weight:700;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--ink-soft);
+    padding:0 12px 9px 0;border-bottom:2px solid var(--ink);
   }
-  td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+  td{padding:10px 12px 10px 0;border-bottom:1px solid var(--rule-soft);vertical-align:middle}
   tr:last-child td{border-bottom:none}
-  td.id{font-weight:600;white-space:nowrap}
-  td.cat{color:var(--muted);text-transform:capitalize;white-space:nowrap}
-  td.num{white-space:nowrap}
-  td.tool{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px}
+  td.id{font-family:var(--mono);font-weight:700;font-size:12.5px;white-space:nowrap;color:var(--ink-deep)}
+  td.cat{color:var(--ink-soft);text-transform:capitalize;white-space:nowrap;font-style:italic}
+  td.num{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+  td.tool{font-family:var(--mono);font-size:12px}
   .pill{
-    display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.1em;
-    border-radius:999px;padding:4px 11px;white-space:nowrap;
+    display:inline-block;font-family:var(--mono);
+    font-size:10.5px;font-weight:700;letter-spacing:.1em;
+    border-radius:2px;padding:3px 9px;white-space:nowrap;
   }
-  .pill.pass{background:var(--accent-tint);color:var(--accent)}
-  .pill.fail{background:var(--ink);color:var(--bg)}
-  .pill.err{background:transparent;color:var(--ink);border:1px solid var(--ink)}
-  .flag-yes{color:var(--accent);font-weight:600}
-  .flag-no{color:var(--muted)}
+  .pill.pass{color:var(--ink);border:1.5px solid var(--ink)}
+  .pill.fail{color:var(--sheet);background:var(--red);border:1.5px solid var(--red)}
+  .pill.err{color:var(--red);border:1.5px solid var(--red)}
+  .flag-yes{color:var(--red);font-weight:700;font-family:var(--mono);font-size:12px}
+  .flag-no{color:var(--ink-soft);font-family:var(--mono);font-size:12px}
 
   footer{
-    margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
-    font-size:12.5px;color:var(--muted);line-height:1.65;
+    margin-top:40px;padding-top:18px;border-top:3px double var(--ink);
+    font-size:13px;color:var(--ink-soft);line-height:1.65;
   }
+  footer .mono{font-size:12px;color:var(--ink)}
+  .sign-off{margin-top:14px;font-style:italic;font-size:14.5px;color:var(--ink)}
+  .sign-off .sig{font-family:var(--mono);font-style:normal;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:block;margin-top:2px}
+
+  /* ---------- scroll-reveal (subordinate) ---------- */
+  .reveal{opacity:0;transform:translateY(10px);transition:opacity .45s ease-out,transform .45s ease-out}
+  .reveal.in{opacity:1;transform:none}
+  #task-rows tr{opacity:0;transform:translateY(6px);transition:opacity .35s ease-out,transform .35s ease-out}
+  #task-rows tr.in{opacity:1;transform:none}
 
   /* ---------- drag overlay ---------- */
   #drop-veil{
     display:none;position:fixed;inset:14px;z-index:20;
-    border:2px dashed var(--accent);border-radius:18px;
-    background:rgba(250,250,247,.92);
+    border:2px dashed var(--ink);
+    background:rgba(253,251,243,.94);
     align-items:center;justify-content:center;
-    font-family:"Fraunces",Georgia,serif;font-size:26px;color:var(--accent);
-    pointer-events:none;
+    font-family:var(--serif);font-size:25px;font-weight:700;color:var(--ink);
+    pointer-events:none;text-align:center;padding:20px;
   }
   body.dragging #drop-veil{display:flex}
 
   @media (max-width:640px){
-    body{padding:36px 16px 56px}
-    h1{font-size:32px}
-    .hero{gap:28px;padding:32px 0}
-    .stat-grid{grid-template-columns:1fr 1fr;column-gap:20px}
-    .cat-row{grid-template-columns:100px 1fr 70px;gap:10px}
-    .drop-hint{text-align:left}
+    body{padding:20px 10px 44px}
+    .sheet{padding:30px 20px 30px 34px}
+    .sheet::before{left:20px}
+    h1{font-size:31px}
+    .verdict{gap:26px;padding:28px 0 24px}
+    .stamp{width:184px;height:184px}
+    .stamp .grade-letter{font-size:72px}
+    .stat-grid{column-gap:20px}
+    .cat-row{grid-template-columns:104px 1fr 64px;gap:10px}
     td.tool{display:none}
     th.tool{display:none}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+    .reveal,#task-rows tr{opacity:1;transform:none}
+    h1 .w{opacity:1;transform:none}
+    .stamp{opacity:.92}
   }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="sheet">
 
   <header>
-    <div>
-      <div class="label">AgentProof · Report Card</div>
-      <h1 id="headline">Agent report card</h1>
-      <div class="agent-line">Agent <strong id="agent-name">—</strong><span class="badge" id="source-badge">Demo report</span></div>
+    <div class="board-line">
+      <span>AgentProof · Board of Agent Examination</span>
+      <span>Script kept on file</span>
+    </div>
+    <h1 id="headline">Agent report card</h1>
+    <div class="form-fields">
+      <div class="field">
+        <span class="k">Candidate (agent)</span>
+        <span class="v" id="agent-name">—</span>
+        <span class="badge" id="source-badge">Demo report</span>
+      </div>
+      <div class="field">
+        <span class="k">Examination</span>
+        <span class="v">Reasoning · Grounding · Tool use · Instruction</span>
+      </div>
     </div>
     <div class="actions">
-      <button class="pill-btn" id="load-btn" type="button">Load report.json</button>
-      <button class="pill-btn ghost" id="demo-btn" type="button" hidden>Back to demo</button>
+      <button class="ink-btn" id="load-btn" type="button">Load report.json</button>
+      <button class="ink-btn ghost" id="demo-btn" type="button" hidden>Back to demo</button>
       <input type="file" id="file-input" accept=".json,application/json" hidden>
-      <div class="drop-hint">…or drop a report.json anywhere on this page</div>
+      <span class="drop-hint">…or drop a report.json anywhere on this page</span>
     </div>
   </header>
 
   <div id="notice" role="status"></div>
 
-  <div class="hero">
-    <div class="grade-ring-outer">
-      <div class="grade-circle">
-        <div class="g-label">Grade</div>
+  <div class="verdict reveal">
+    <div class="stamp-zone">
+      <div class="stamp" id="stamp">
+        <div class="s-top">AgentProof</div>
         <div class="grade-letter" id="grade">–</div>
+        <div class="s-bot">Grade awarded</div>
         <div class="grade-sub" id="grade-sub"></div>
       </div>
+      <div class="stamp-caption">Stamped on marking, not before.</div>
     </div>
     <div class="stats">
       <div class="stat-grid">
@@ -235,13 +331,13 @@
     </div>
   </div>
 
-  <section>
-    <h2 class="label">Per category</h2>
+  <section class="reveal">
+    <h2 class="label"><span class="no">§1</span> Marks by subject</h2>
     <div id="categories"></div>
   </section>
 
-  <section>
-    <h2 class="label">Per task</h2>
+  <section class="reveal">
+    <h2 class="label"><span class="no">§2</span> The ledger — question by question</h2>
     <table>
       <thead>
         <tr>
@@ -254,9 +350,12 @@
   </section>
 
   <footer>
-    Generated by AgentProof from <span style="font-family:ui-monospace,Menlo,monospace">report.json</span>.
-    Run <span style="font-family:ui-monospace,Menlo,monospace">python -m agentproof run --agent demo --tasks tasks.json --out report/</span>
+    Generated by AgentProof from <span class="mono">report.json</span>.
+    Run <span class="mono">python -m agentproof run --agent demo --tasks tasks.json --out report/</span>
     to produce your own, then load it here.
+    <div class="sign-off">Marked fairly; the working is shown above.
+      <span class="sig">— The Examiner, AgentProof</span>
+    </div>
   </footer>
 </div>
 
@@ -333,6 +432,43 @@ function showNotice(msg, isError) {
 }
 function hideNotice() { $("notice").className = ""; $("notice").textContent = ""; }
 
+/* --- primary A7 move: /headline-reveal — masthead inks in word by word --- */
+function revealHeadline() {
+  var h = $("headline");
+  var words = h.textContent.split(/\s+/).filter(Boolean);
+  h.innerHTML = words.map(function (w, i) {
+    return '<span class="w" style="animation-delay:' + (i * 90) + 'ms">' + esc(w) + "</span>";
+  }).join(" ");
+}
+
+/* --- the grade stamp lands each time a report is marked --- */
+function landStamp() {
+  var s = $("stamp");
+  s.classList.remove("landed");
+  void s.offsetWidth;
+  s.classList.add("landed");
+}
+
+/* --- subordinate /scroll-reveal: blocks and ledger rows in marking order --- */
+var revealObserver = null;
+function armReveals() {
+  if (!("IntersectionObserver" in window)) {
+    document.querySelectorAll(".reveal, #task-rows tr").forEach(function (el) { el.classList.add("in"); });
+    return;
+  }
+  if (revealObserver) revealObserver.disconnect();
+  revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add("in"); revealObserver.unobserve(en.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll(".reveal:not(.in)").forEach(function (el) { revealObserver.observe(el); });
+  document.querySelectorAll("#task-rows tr").forEach(function (tr, i) {
+    tr.style.transitionDelay = Math.min(i * 45, 400) + "ms";
+    revealObserver.observe(tr);
+  });
+}
+
 function render(report, sourceLabel, isDemo) {
   var a = report.aggregate || {};
   var results = Array.isArray(report.results) ? report.results : [];
@@ -355,7 +491,7 @@ function render(report, sourceLabel, isDemo) {
   $("st-flags").textContent = fmtInt(a.hallucination_flags);
   $("st-errors").textContent = fmtInt(a.errors);
 
-  /* per-category bars, sorted by name like REPORT.md */
+  /* per-category marks, sorted by name like REPORT.md */
   var cats = a.per_category || {};
   var html = "";
   Object.keys(cats).sort().forEach(function (name) {
@@ -369,9 +505,9 @@ function render(report, sourceLabel, isDemo) {
       '<div class="cat-rate">' + esc(fmtRate(s.success_rate)) + "</div></div>";
   });
   $("categories").innerHTML = html ||
-    '<p style="color:var(--muted);font-size:13.5px">No category breakdown in this report.</p>';
+    '<p style="color:var(--ink-soft);font-size:13.5px">No category breakdown in this report.</p>';
 
-  /* per-task rows */
+  /* per-task ledger rows */
   var rows = "";
   results.forEach(function (r) {
     var pill, label;
@@ -382,7 +518,7 @@ function render(report, sourceLabel, isDemo) {
       '<td class="id">' + esc(r.id) + "</td>" +
       '<td class="cat">' + esc(r.category) + "</td>" +
       '<td><span class="pill ' + pill + '">' + label + "</span>" +
-        (r.error ? ' <span style="color:var(--muted);font-size:12px">' + esc(r.error) + "</span>" : "") + "</td>" +
+        (r.error ? ' <span style="color:var(--ink-soft);font-size:12px">' + esc(r.error) + "</span>" : "") + "</td>" +
       '<td class="num">' + esc(fmtInt(r.latency_ms)) + " ms</td>" +
       '<td class="tool">' + esc(r.tool_parsed || "—") + "</td>" +
       (r.hallucination_flag
@@ -391,7 +527,11 @@ function render(report, sourceLabel, isDemo) {
       "</tr>";
   });
   $("task-rows").innerHTML = rows ||
-    '<tr><td colspan="6" style="color:var(--muted)">No task results in this report.</td></tr>';
+    '<tr><td colspan="6" style="color:var(--ink-soft)">No task results in this report.</td></tr>';
+
+  revealHeadline();
+  landStamp();
+  armReveals();
 }
 
 function isValidReport(data) {
